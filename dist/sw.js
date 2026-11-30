@@ -1,6 +1,6 @@
-const CACHE='apeiron-v27';
-const CORE=['./reminders.mjs?v=27','./progress.mjs?v=24','./phrases.mjs?v=21','./index.html','./style.css?v=24','./app.mjs?v=27','./diary.mjs?v=23','./migrations.mjs?v=18','./history.mjs?v=18','./seed.mjs?v=24','./icon.svg?v=14','./apple-touch-icon.png','./icon-192.png?v=14','./icon-512.png?v=14','./manifest.webmanifest?v=26'];
-const OPTIONAL=['./push.mjs?v=27','./push-config.mjs','./routes.mjs?v=23','./english-plan.mjs','./research.mjs?v=14'];
+const CACHE='apeiron-v28';
+const CORE=['./reminders.mjs?v=27','./progress.mjs?v=24','./phrases.mjs?v=21','./index.html','./style.css?v=28','./app.mjs?v=28','./diary.mjs?v=28','./migrations.mjs?v=18','./history.mjs?v=18','./seed.mjs?v=24','./icon.svg?v=14','./apple-touch-icon.png','./icon-192.png?v=14','./icon-512.png?v=14','./manifest.webmanifest?v=26'];
+const OPTIONAL=['./push.mjs?v=28','./push-config.mjs','./routes.mjs?v=28','./english-plan.mjs','./research.mjs?v=14'];
 const URLS=new Set([...CORE,...OPTIONAL].map(p=>new URL(p,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE))));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{await self.clients.claim();const cache=await caches.open(CACHE);await Promise.allSettled(OPTIONAL.map(p=>cache.add(p)));})()));

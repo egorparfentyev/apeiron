@@ -146,3 +146,31 @@
 }
 
 @media (min-width:721px) { .task-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* Keep the header outside the editor's scroll area on short screens. */
+html { scrollbar-gutter:stable; }
+html:has(dialog[open]) { overflow:hidden; }
+#editor[open] {
+  display:flex; flex-direction:column; overflow:hidden;
+  max-height:calc(100dvh - 2rem); width:min(40rem,calc(100% - 2rem));
+  animation:none;
+}
+#editor .dialog-head { flex:none; position:static; }
+#editor .dialog-body { min-height:0; overflow:auto; overscroll-behavior:contain; }
+:root { --cyan:#65dcff; }
+:focus-visible { outline-color:var(--cyan); }
+#editor :is(input,textarea,select):focus { outline:2px solid var(--cyan); outline-offset:2px; }
+.navbtn.active,.mobile-nav button.active { color:var(--cyan); background:#16313c; }
+.week-day.selected { background:var(--cyan); box-shadow:inset 0 0 0 1px #adf0ff; }
+.summary-track i,.week-chart b { background:linear-gradient(90deg,#79e1cd,var(--cyan)); }
+@media(min-width:721px) {
+  #editor .field-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .workspace { width:100%; max-width:1320px; margin-inline:auto; }
+}
+@media(max-width:720px) {
+  #editor[open] { margin:max(8px,env(safe-area-inset-top)) auto auto;
+    max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)));
+    width:calc(100% - 16px); border-radius:16px; }
+  #editor .dialog-head { padding-block:8px; }
+  #editor :is(input,textarea,select) { font-size:16px; }
+}

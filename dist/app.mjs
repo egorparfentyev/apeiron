@@ -1,9 +1,9 @@
 import {refreshReminders, reminderSettings} from './reminders.mjs?v=27';
 import {historyKey as key, isHistory, newestHistory, mergeHistory, readBackup, writeBackup} from './history.mjs?v=18';
 import {migrateGoals, addQuantumOlympiadPlan, linkQuantumOlympiadGoal} from './migrations.mjs?v=18';
-import {diaryHTML,bindDiary,resetDiaryView} from './diary.mjs?v=23';
+import {diaryHTML,bindDiary,resetDiaryView} from './diary.mjs?v=28';
 let routeModule=null,routeLoading=false,routeError=false;
-function loadRoutes(){if(routeLoading||routeModule)return;routeLoading=true;routeError=false;import('./routes.mjs?v=23').then(m=>{routeModule=m;routeLoading=false;if(page==='Помощник')render()}).catch(()=>{routeLoading=false;routeError=true;if(page==='Помощник')render()})}
+function loadRoutes(){if(routeLoading||routeModule)return;routeLoading=true;routeError=false;import('./routes.mjs?v=28').then(m=>{routeModule=m;routeLoading=false;if(page==='Помощник')render()}).catch(()=>{routeLoading=false;routeError=true;if(page==='Помощник')render()})}
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 let state, primary, locked = false;
 try {
@@ -102,7 +102,7 @@ if(page==='Настройки')content=`<div class="heading"><div><h1>Настр
 
 if(page==='Помощник'){if(routeModule)content=routeModule.routeHTML(state,routeTrack,routeIndex,routeStart);else{content=routeError?'<section class="card"><h2>Раздел недоступен</h2><p>При первом открытии маршрутов нужен интернет.</p><button id="retry-routes" class="primary">Повторить</button></section>':'<section class="card" role="status">Загрузка маршрутов…</section>';if(!routeError)loadRoutes()}}
 
-$('#app').innerHTML=`<div class="shell"><aside class="sidebar"><a class="brand" href="#"><img src="./icon.svg?v=14" alt="">Кайрос</a><nav>${pages.map(p=>`<button class="navbtn ${page===p?'active':''}" data-page="${p}">${p==='Сегодня'?'Ежедневник':p==='Помощник'?'Маршруты':p}</button>`).join('')}</nav><div class="side-note">МФТИ · 3-й курс<strong>Исследования<br>и проекты</strong>GaAs · GPE · ML</div></aside><main class="workspace"><header class="topbar"><span class="breadcrumb">KAIROS / ${page==='Сегодня'?'Ежедневник':page==='Помощник'?'Маршруты':page}</span><a class="brand only-mobile" href="#"><img src="./icon.svg?v=14" alt="">Кайрос</a><div class="top-actions"><span class="small muted">${new Date().toLocaleDateString('ru',{day:'numeric',month:'long'})}</span></div></header>${locked?'<p class="notice warning">Ошибка чтения истории. Восстановите резервную копию в настройках.</p>':''}<div id="reminder-banner" role="status"></div>${content}</main></div><nav class="mobile-nav" aria-label="Разделы">${pages.map((p,i)=>`<button data-page="${p}" ${page===p?'aria-current="page"':''} class="${page===p?'active':''}" aria-label="${['Ежедневник','Цели','Маршруты','Календарь','Прогресс','Настройки'][i]}">${['Дела','Цели','Планы','Даты','Итоги','Ещё'][i]}</button>`).join('')}</nav>`;
+$('#app').innerHTML=`<div class="shell"><aside class="sidebar"><a class="brand" href="#"><img src="./icon.svg?v=14" alt="">Кайрос</a><nav>${pages.map(p=>`<button class="navbtn ${page===p?'active':''}" data-page="${p}">${p==='Сегодня'?'Ежедневник':p==='Помощник'?'Маршруты':p}</button>`).join('')}</nav><div class="side-note">МФТИ · 3-й курс<strong>Исследования<br>и проекты</strong>GaAs · GPE · ML</div></aside><main class="workspace"><header class="topbar"><span class="breadcrumb">KAIROS / ${page==='Сегодня'?'Ежедневник':page==='Помощник'?'Маршруты':page}</span><a class="brand only-mobile" href="#"><img src="./icon.svg?v=14" alt="">Кайрос</a><div class="top-actions">${page==='Сегодня'?'<button class="text-btn" data-page="Настройки">Уведомления</button>':''}<span class="small muted">${new Date().toLocaleDateString('ru',{day:'numeric',month:'long'})}</span></div></header>${locked?'<p class="notice warning">Ошибка чтения истории. Восстановите резервную копию в настройках.</p>':''}<div id="reminder-banner" role="status"></div>${content}</main></div><nav class="mobile-nav" aria-label="Разделы">${pages.map((p,i)=>`<button data-page="${p}" ${page===p?'aria-current="page"':''} class="${page===p?'active':''}" aria-label="${['Ежедневник','Цели','Маршруты','Календарь','Прогресс','Настройки'][i]}">${['Дела','Цели','Планы','Даты','Итоги','Ещё'][i]}</button>`).join('')}</nav>`;
 
 document.querySelectorAll('[data-progress-day]').forEach(button=>button.onclick=()=>{
   resetDiaryView(); date=button.dataset.progressDay; page='Сегодня'; render(); scrollTo(0,0);
@@ -183,7 +183,7 @@ if($('#export')){
   navigator.serviceWorker?.ready.then(()=>{if($('#offline-state'))$('#offline-state').textContent='Приложение подготовлено для работы без интернета.'});
 }
   const pushButton=document.getElementById('push-enable');
-  if(pushButton) import('./push.mjs?v=27').then(({bindPush})=>{
+  if(pushButton) import('./push.mjs?v=28').then(({bindPush})=>{
     if(pushButton.isConnected){pushButton.disabled=false;bindPush(pushButton,document.getElementById('push-status'));}
   }).catch(()=>{if(pushButton.isConnected)document.getElementById('push-status').textContent='Для подключения нужен интернет.'});
   updateReminder();
