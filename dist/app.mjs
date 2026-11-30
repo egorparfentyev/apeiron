@@ -1,9 +1,9 @@
 import {refreshReminders, reminderSettings} from './reminders.mjs?v=27';
 import {historyKey as key, isHistory, newestHistory, mergeHistory, readBackup, writeBackup} from './history.mjs?v=18';
 import {migrateGoals, addQuantumOlympiadPlan, linkQuantumOlympiadGoal} from './migrations.mjs?v=18';
-import {diaryHTML,bindDiary,resetDiaryView} from './diary.mjs?v=28';
+import {diaryHTML,bindDiary,resetDiaryView} from './diary.mjs?v=29';
 let routeModule=null,routeLoading=false,routeError=false;
-function loadRoutes(){if(routeLoading||routeModule)return;routeLoading=true;routeError=false;import('./routes.mjs?v=28').then(m=>{routeModule=m;routeLoading=false;if(page==='Помощник')render()}).catch(()=>{routeLoading=false;routeError=true;if(page==='Помощник')render()})}
+function loadRoutes(){if(routeLoading||routeModule)return;routeLoading=true;routeError=false;import('./routes.mjs?v=29').then(m=>{routeModule=m;routeLoading=false;if(page==='Помощник')render()}).catch(()=>{routeLoading=false;routeError=true;if(page==='Помощник')render()})}
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), day=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 let state, primary, locked = false;
 try {
@@ -67,23 +67,26 @@ function save(){
     return false;
   }
   syncBackup(savedState);
+  const position = window.scrollY;
   render();
+  window.scrollTo({top:position, behavior:"instant"});
   return true;
 }
 function modal(title,body,submit){$('#editor').innerHTML=`<div class="dialog-head"><h2>${title}</h2><button id="close">✕</button></div><form class="dialog-body">${body}<button class="primary">Сохранить</button></form>`;$('#close').onclick=()=>$('#editor').close();$('#editor form').onsubmit=e=>{e.preventDefault();submit(new FormData(e.target));$('#editor').close();save()};$('#editor').showModal()}
 const field=(name,label,value='',type='text')=>`<label>${label}<input required name="${name}" type="${type}" value="${esc(value)}"></label>`;
 function feedback(text){const el=$('#toast');el.textContent=text;el.classList.add('visible');setTimeout(()=>el.classList.remove('visible'),2600)}
-let progressModule;
+let progressModule, phraseForDate;
 function render(){let content='';
-if(page==='Сегодня' && !state.dayLines?.[date]){
+if(page==='Сегодня' && !phraseForDate && !state.dayLines?.[date]){
   const selectedDate=date;
   import('./phrases.mjs?v=21').then(({dailyPhrase})=>{
+    phraseForDate=dailyPhrase;
     const quote=document.getElementById('daily-phrase');
     if(quote?.dataset.date===selectedDate && !state.dayLines?.[selectedDate])
       quote.textContent='«'+dailyPhrase(selectedDate)+'»';
   }).catch(()=>{});
 }
-if(page==='Сегодня')content=diaryHTML(state,date)+`<details class="diary-extra"><summary>Вечерняя заметка</summary><section class="card"><textarea id="journal" aria-label="Заметка дня" rows="4" placeholder="Заметка дня">${esc(state.reflections.find(r=>r.day===date)?.text||'')}</textarea><button class="text-btn" id="save-note">Сохранить заметку</button></section></details>`;
+if(page==='Сегодня')content=diaryHTML(state,date,phraseForDate?.(date))+`<details class="diary-extra"><summary>Вечерняя заметка</summary><section class="card"><textarea id="journal" aria-label="Заметка дня" rows="4" placeholder="Заметка дня">${esc(state.reflections.find(r=>r.day===date)?.text||'')}</textarea><button class="text-btn" id="save-note">Сохранить заметку</button></section></details>`;
 if(page==='Цели')content=`<div class="heading"><div><h1>Ваши цели</h1><p>Редактируйте формулировки и этапы под свою работу</p></div><button id="new-goal" class="primary">＋ Цель</button></div><div class="tabs">${['Полгода','Год','5–10 лет'].map(h=>`<button data-horizon="${h}" class="${h===horizon?'active':''}">${h}</button>`).join('')}</div><div class="grid">${state.goals.filter(g=>g.horizon===horizon).map(g=>`<div class="card goal-card"><span class="badge">${esc(g.area)}</span><h3>${esc(g.title)}</h3><p>${esc(g.why)}</p><div class="goal-steps">${g.milestones.map(m=>`<label class="step"><input type="checkbox" data-goal="${g.id}" data-step="${m.id}" ${m.done?'checked':''}>${esc(m.title)}</label>`).join('')}</div><button class="primary" data-plan-goal="${g.id}">${g.route?'Открыть маршрут →':'Запланировать этап →'}</button><button class="text-btn" data-goaledit="${g.id}">Изменить цель</button></div>`).join('')}</div>`;
 if(page==='Цели'){content+=`<section class="card" style="margin-top:24px"><h2>Текущая работа в лаборатории</h2><p>Вы уже работаете в лаборатории. Поиск другой лаборатории убран. В маршруте «GaAs · GPE» — открытая GPE, ловушки, пороговые графики и различение режимов генерации. Параметры образца и тип накачки уточняются с руководителем.</p></section>${state.archivedGoals?.length?`<details class="card" style="margin-top:20px"><summary>Прежние шаблоны и их история (${state.archivedGoals.length})</summary><p>Сохранены для справки. Ваши дела и отметки не удалены.</p>${state.archivedGoals.map(g=>`<h3>${esc(g.title)}</h3><ul>${g.milestones.map(m=>`<li>${m.done?'✓ ':''}${esc(m.title)}</li>`).join('')}</ul>`).join('')}</details>`:''}`;}
 if(page==='Календарь')content=`<div class="heading"><div><h1>События и программы</h1><p>Фотоника, исследования и новые знакомства</p></div></div><p class="notice">Источники проверены 28.10.2026. Перед подачей проверьте актуальные условия. Программы без даты не имеют подтверждённого нового набора.</p><div class="grid events-grid">${state.events.map(e=>`<article class="card event-card"><span class="badge">${esc(e.kind)}</span><h3 style="margin:16px 0">${esc(e.title)}</h3><p class="small">${esc(e.timing)}</p><p class="small muted" style="margin:12px 0">${esc(e.eligibility)}</p><a href="${esc(e.url)}" target="_blank" rel="noopener">Официальный источник ↗</a></article>`).join('')}</div>`;
